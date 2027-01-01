@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en-IN">
 <head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-FpB0nPrQ6mDoxSpLQYbKKKC53PbIjZBZZITZ0DXpnxI='; script-src-attr 'none'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; media-src blob:; connect-src https://koroevufjvmmjfducjoh.supabase.co; object-src 'none'; frame-src 'none'; base-uri 'none'; worker-src 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ql87YZDKN+G/RG/4UO6aFbD3v8dYx/NvR++5+joJZEM='; script-src-attr 'none'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; media-src blob:; connect-src https://koroevufjvmmjfducjoh.supabase.co; object-src 'none'; frame-src 'none'; base-uri 'none'; worker-src 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -1034,6 +1034,37 @@ body:not(.locked) .publicReturn{display:none}
 .celebrations .toolbar select{max-width:100%}
 .celebrations .person small{white-space:normal}
 @media(max-width:760px){.occasionTools,.occasionDates{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.occasionDates{grid-column:1/-1;width:100%}.occasionDates input{width:100%;max-width:100%}.occasionActions{justify-content:flex-end}.celebrations .toolbar>div{width:100%}}</style>
+<style>#modal:has(.birthdayWelcome){padding:0;width:min(444px,94vw);border-radius:22px;border-color:#ffc14b45;background:#11141b;box-shadow:0 26px 90px #000b}
+.birthdayWelcome{display:flex;flex-direction:column;max-height:88svh;overflow:auto}
+.birthdayHero{text-align:center;position:relative;isolation:isolate;background:radial-gradient(ellipse at 50% 0%,#ffbc2826,transparent 72%);padding:26px 12px 18px}
+.birthdayHero .icon{position:absolute;top:12px;right:12px;border-radius:50%;background:#151820cc}
+.birthdayCake{margin:auto;display:grid;place-items:center;width:62px;height:62px;border-radius:50%;background:linear-gradient(135deg,#ffdf81,#ffad14);color:#211703;box-shadow:0 0 0 6px #ffbc2312,0 4px 30px #f9b3272a}
+.birthdayCake svg{width:32px;height:32px;stroke-width:1.8}
+.birthdayHero h2{margin:16px 0 4px;font:800 25px/1.2 Manrope,Arial,sans-serif;letter-spacing:-.8px;color:#fff}
+.birthdayHero p,.birthdayFooter small,.birthdayWelcome li small{font-size:12px;color:#aeb5c0;margin:0;display:block}
+.birthdayWelcome ul{list-style:none;min-height:64px;padding:0 22px;margin:0;overflow:auto;overscroll-behavior:contain}
+.birthdayWelcome li{display:flex;align-items:center;gap:12px;border-top:1px solid #ffffff12;padding:13px 0;font-size:15px}
+.birthdayWelcome li .avatar{width:44px;height:44px;display:inline-grid;object-fit:cover;box-shadow:0 0 0 2px #ffffff20}
+.birthdayWelcome li strong{overflow-wrap:anywhere;line-height:1.3}
+.birthdayWelcome li small{margin-top:4px}
+.birthdayWelcome .when{flex-shrink:0;margin-left:auto;padding:6px 10px;border-radius:22px;font-size:11px;font-weight:800;color:#d9dfe8;background:#ffffff0b}
+.birthdayWelcome .when.now{color:#ffc655;background:#ffb21a1c}
+.birthdayFooter{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;border-top:1px solid #ffffff14;padding:15px 22px 18px}
+.birthdayFooter .btn{font-size:13px}
+.birthdaySprinkles{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:-1}
+.birthdayTimer{height:3px;flex-shrink:0}
+@media(max-width:380px){.birthdayFooter{padding:12px 16px}.birthdayFooter .btn{width:100%}.birthdayFooter small{margin:auto}.birthdayWelcome ul{padding:0 16px}.birthdayWelcome li{gap:9px;font-size:14px}}
+@media(max-height:480px){.birthdayHero{padding:12px}.birthdayCake{display:none}.birthdayHero h2{margin:0 0 4px;font-size:20px}.birthdayFooter{padding:8px 15px}}
+@media(prefers-reduced-motion:no-preference){
+ .birthdayCake{animation:bdayPop .68s cubic-bezier(.2,.9,.34,1.34) both}
+ .birthdayTimer{transform-origin:left;background:var(--brand);animation:bdayTime 10s linear forwards}
+ .birthdaySprinkles i{position:absolute;top:-15px;width:5px;height:10px;border-radius:2px;background:#ffc63b;animation:bdayFall 2.65s ease-out var(--delay) both}
+ .birthdaySprinkles i:nth-child(3n){background:#f98960;height:6px}
+ .birthdaySprinkles i:nth-child(3n+1){background:#fff0c5;width:4px;border-radius:50%}
+}
+@keyframes bdayPop{from{transform:scale(.45) rotate(-20deg);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes bdayTime{to{transform:scaleX(0)}}
+@keyframes bdayFall{0%{opacity:0}15%{opacity:.9}100%{transform:translate(var(--drift),190px) rotate(var(--turn));opacity:0}}</style>
 </head>
 <body class="locked">
 <svg aria-hidden="true" class="symbols"><symbol id="i-camera" viewBox="0 0 24 24"><path d="M13.997 4a2 2 0 0 1 1.76 1.05l.486.9A2 2 0 0 0 18.003 7H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1.997a2 2 0 0 0 1.759-1.048l.489-.904A2 2 0 0 1 10.004 4z" />
@@ -1454,6 +1485,7 @@ function locked(){
   }
   e.target.reset();unlocked=true;lastActive=Date.now();scheduleLock();
   document.body.classList.remove('locked');go(location.hash.slice(1)||'dashboard');
+  birthdayWelcome();
  };
 }
 function cloudStatus(text){
@@ -2234,6 +2266,43 @@ function occasions(people,start,end,kind=''){
  }
  return events.sort((a,b)=>a.date.localeCompare(b.date)||a.m.name.localeCompare(b.m.name)||a.type.localeCompare(b.type));
 }
+// Show once per successful sign-in, using the same Indian calendar days as the directory.
+function birthdayWelcome(){
+ const start=today(),end=shift(start,2);
+ const list=occasions(db.members,start,end,'Birthday');
+ if(!list.length||dlg.open)return;
+ const tomorrow=shift(start,1);
+ const rows=list.map(({m,date})=>{
+  const when=date===start?'Today':date===tomorrow?'Tomorrow':'In 2 days';
+  return `<li>${portrait(m)}<div><strong>${esc(m.name)}</strong><small>${fmt(date)}</small></div><span class="when${date===start?' now':''}">${when}</span></li>`;
+ }).join('');
+ const confetti=Array.from({length:32},(_,i)=>`<i style="left:${(i*37+2)%100}%;--delay:${(i*13)%19/20}s;--drift:${(i*29)%75-37}px;--turn:${(i%2?-1:1)*(250+i*9)}deg"></i>`).join('');
+ dlg.innerHTML=`<section class="birthdayWelcome">
+  <div class="birthdayHero">
+   <div class="birthdaySprinkles" aria-hidden="true">${confetti}</div>
+   ${icon('close','x','Close birthday reminder')}
+   <div class="birthdayCake" aria-hidden="true">${ico('cake')}</div>
+   <h2 id="dialogTitle">Birthday spotlight</h2>
+   <p>${list.length===1?'1 member':list.length+' members'} celebrating · ${fmt(start)} – ${fmt(end)}</p>
+  </div>
+  <ul aria-label="Upcoming birthdays">${rows}</ul>
+  <div class="birthdayFooter"><small>Closes in 10 seconds</small>${btn('viewBirthdays','View birthdays','calendar-days','primary')}</div>
+  <div class="birthdayTimer" aria-hidden="true"></div>
+ </section>`;
+ const notice=dlg.firstElementChild;
+ const dismiss=()=>{
+  if(dlg.open&&dlg.firstElementChild===notice)dlg.close();
+ };
+ dlg.showModal();
+ const timer=setTimeout(dismiss,10000);
+ dlg.addEventListener('close',()=>{clearTimeout(timer);notice.remove()},{once:true});
+ notice.querySelector('[data-a=viewBirthdays]').onclick=()=>{
+  dismiss();
+  go('birthdays','Birthday');
+  occasionFrom=start;occasionTo=end;occasionPreset='';render();
+ };
+}
+
 function celebrationPage(){
  const missing=db.members.filter(m=>!birthDate(m)).length;
  const directory=['missing','everyone'].includes(filter);

@@ -54,7 +54,16 @@ const {pathToFileURL}=require('node:url'),assert=require('node:assert/strict'),f
  add('PF-0003','QA Three','2026-12-31','2000-02-29');
  const before=structuredClone(R().members);
  await page.clock.setFixedTime(new Date('2026-12-30T20:00:00Z'));
+ const notice=page.locator('.birthdayWelcome');
  await login('birthdays');
+ assert.deepEqual(await notice.locator('.when').allTextContents(),['Tomorrow']);
+ await act('viewBirthdays');
+ assert.equal(await page.inputValue('#eventType'),'Birthday');
+ assert.equal(await page.inputValue('#eventFrom'),'2026-12-31');
+ assert.equal(await page.inputValue('#eventTo'),'2027-01-02');
+ assert.equal(await page.locator('#results .person').count(),1);
+ await go('birthdays');
+ assert(!await notice.isVisible());
  const count=async n=>assert.equal(await page.locator('#results .person').count(),n);
  await count(2);
  await act('alerts');await act('dateToday');await count(1);
@@ -70,7 +79,9 @@ const {pathToFileURL}=require('node:url'),assert=require('node:assert/strict'),f
  await act('dateDirectory','missing');await count(1);
  await act('dateEdit','PF-0002');await submit({birthday:'2030-02-15'},'future');await submit({birthday:'1999-12-31'});await count(0);
  before[1].birthday='1999-12-31';assert.deepEqual(R().members,before);
- await login('birthdays');await count(3);
+ await login('birthdays');
+ assert.deepEqual(await notice.locator('.when').allTextContents(),['Today','Tomorrow']);
+ await act('close','','#modal');await count(3);
  await page.fill('#query','0000000002');await count(1);
  await page.fill('#query','PF-0001');await count(2);
  await page.fill('#query','');await act('dateRange','month');await count(2);
@@ -80,6 +91,18 @@ const {pathToFileURL}=require('node:url'),assert=require('node:assert/strict'),f
  await act('dateDirectory','everyone');await count(3);
  await act('dateEdit','PF-0002');await submit({anniversary:''});
  await act('dateRange','next');await count(4);
+ add('PF-0004','QA Four','2025-01-01','1998-01-02');
+ add('PF-0005','QA Five','2025-01-01','1998-01-03');
+ await page.emulateMedia({reducedMotion:'no-preference'});
+ await login();
+ assert.deepEqual(await notice.locator('.when').allTextContents(),['Today','Tomorrow','In 2 days']);
+ assert(await notice.evaluate(el=>el.scrollWidth<=el.clientWidth));
+ assert.equal(await notice.locator('.birthdayTimer').evaluate(el=>getComputedStyle(el).animationDuration),'10s');
+ await page.waitForTimeout(9000);
+ assert(await notice.isVisible());
+ await notice.waitFor({state:'detached',timeout:2000});
+ await page.clock.setFixedTime(new Date('2027-05-10T00:00:00Z'));
+ await login();assert(!await notice.isVisible());
  assert.deepEqual(errors,[]);
  console.log('Birthday and anniversary search, editing, reminders, mobile, leap day and year boundaries OK');
  }finally{await b.close()}
