@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en-IN">
 <head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lGerHxiNnhi+z7xelSCnAZEGljw6EK+sugfwKAWqgtk='; script-src-attr 'none'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; media-src blob:; connect-src https://koroevufjvmmjfducjoh.supabase.co; object-src 'none'; frame-src 'none'; base-uri 'none'; worker-src 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-FpB0nPrQ6mDoxSpLQYbKKKC53PbIjZBZZITZ0DXpnxI='; script-src-attr 'none'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; media-src blob:; connect-src https://koroevufjvmmjfducjoh.supabase.co; object-src 'none'; frame-src 'none'; base-uri 'none'; worker-src 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -1025,6 +1025,15 @@ body:not(.locked) .publicReturn{display:none}
 @media(max-width:600px){.locked .app>.authorCredit{display:grid;grid-template-columns:1fr;padding:12px 16px}.publicReturn{margin-left:0;min-height:32px}}
 @media print{.authorCredit,.app>.authorCredit,.locked .app>.authorCredit{display:none!important}}
 </style>
+<style>.occasionTools,.occasionDates,.occasionActions,.occasionDates label{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.occasionTools{margin:16px 0 4px;border-top:1px solid var(--border);padding-top:16px}
+.occasionDates{margin-left:auto;gap:12px}
+.occasionDates label{font-size:12px;color:var(--sub)}
+.occasionDates input{min-width:0;width:145px}
+.celebrations .btn{font-size:12px;padding-inline:12px}
+.celebrations .toolbar select{max-width:100%}
+.celebrations .person small{white-space:normal}
+@media(max-width:760px){.occasionTools,.occasionDates{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.occasionDates{grid-column:1/-1;width:100%}.occasionDates input{width:100%;max-width:100%}.occasionActions{justify-content:flex-end}.celebrations .toolbar>div{width:100%}}</style>
 </head>
 <body class="locked">
 <svg aria-hidden="true" class="symbols"><symbol id="i-camera" viewBox="0 0 24 24"><path d="M13.997 4a2 2 0 0 1 1.76 1.05l.486.9A2 2 0 0 0 18.003 7H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1.997a2 2 0 0 0 1.759-1.048l.489-.904A2 2 0 0 1 10.004 4z" />
@@ -1741,7 +1750,7 @@ function chrome(){
  $('header').innerHTML=`<div class="left">${icon('menu','panel-left','Toggle navigation')}<div class="headerLogo brandPic" role="img" aria-label="Preface Fitness"></div><div class="pageLabel"><span class="crumb">${pageInfo(page)[1]}</span><span class="statusDemo">Private</span></div></div>
  <button class="search" data-a="search">${ico('search')}<span>Search members or pages</span><kbd>Ctrl K</kbd></button>
  <div class="right">${icon('lock','shield-check','Lock directory')}${icon('alerts','bell','Notifications')}<a class="owner" href="#settings">${avatar(db.owner,'ownerPic')}<span>${esc(db.owner)}<small>Owner</small></span>${ico('chevron-down')}</a></div>`;
- if(db.members.some(m=>expiring(m))||db.leads.some(l=>openLead(l)&&l.follow&&l.follow<=today()))$('[data-a=alerts]').classList.add('dot');
+ if(occasions(db.members,today(),today()).length||db.members.some(m=>expiring(m))||db.leads.some(l=>openLead(l)&&l.follow&&l.follow<=today()))$('[data-a=alerts]').classList.add('dot');
 }
 function title(name,subtitle,buttons='',extra=''){
  return `<div class="heading"><div>${extra}<h1>${esc(name)}</h1><p>${esc(subtitle)}</p></div><div class="actions">${buttons}</div></div>`;
@@ -1852,7 +1861,7 @@ function table(cols,rows){
 }
 
 const schema={
- members:['member',[['name','Full name'],['phone','Phone','tel',true],['plan','Membership',Object.keys(plans)],['fee','Plan fee (₹)','number'],['date','Joined on','date'],['expiry','Valid through','date'],['birthday','Birthday','date',true],['anniversary','Anniversary','date',true],['notes','Notes','textarea',true]]],
+ members:['member',[['name','Full name'],['phone','Phone','tel',true],['plan','Membership',Object.keys(plans)],['fee','Plan fee (₹)','number'],['date','Joined on','date'],['expiry','Valid through','date'],['birthday','Birthday','date',true],['anniversary','Anniversary (defaults to joined date)','date',true],['notes','Notes','textarea',true]]],
  attendance:['check-in',[['member','Member','member'],['date','Visit date','date'],['time','Time','time']]],
  payments:['payment',[['member','Member','member'],['amount','Amount (₹)','number'],['type','For',types],['method','Payment method',modes],['date','Payment date','date'],['notes','Reference','text',true]]],
  leads:['lead',[['name','Name'],['phone','Phone','tel',true],['source','Source',['Walk-in','Website','Phone','Instagram','Referral']],['interest','Interested in',[...Object.keys(plans),'Personal training','Group classes','Gym visit']],['status','Status',['New','Contacted','Converted','Closed']],['date','Enquiry date','date'],['follow','Follow-up date','date',true],['notes','Notes','textarea',true]]],
@@ -1867,10 +1876,10 @@ const schema={
 };
 const sourceTable=p=>({memberships:'members',birthdays:'members',website:'leads',access:'staff'})[p]||p;
 const instructions={
- members:'Members and photos are shared across authorized devices.',memberships:'View plan dates and upcoming renewals.',attendance:'Each member can check in once per day.',payments:'Keep a record of payments received at the gym.',expenses:'Track operating costs, equipment and salary payments.',leads:'Track prospects from first contact to enrolment.',website:'Manually logged website enquiries. The public page sends enquiries to WhatsApp.',birthdays:'Dates saved on member profiles.',staff:'View staff photos, contact details and monthly salaries. Use the pencil to update a profile.',access:'Track requests for the new dashboard. Only owners can sign in.',messages:'Prepare member messages. Drafts stay in your gym workspace.',pt:'Manage one-to-one bookings and training renewals.',training:'Organise group classes and trainer schedules.',progress:'Review member milestones and notes.',diet:'Organise nutrition notes by member.',feedback:'Track ratings and feedback from members.'
+ members:'Members and photos are shared across authorized devices.',memberships:'View plan dates and upcoming renewals.',attendance:'Each member can check in once per day.',payments:'Keep a record of payments received at the gym.',expenses:'Track operating costs, equipment and salary payments.',leads:'Track prospects from first contact to enrolment.',website:'Manually logged website enquiries. The public page sends enquiries to WhatsApp.',staff:'View staff photos, contact details and monthly salaries. Use the pencil to update a profile.',access:'Track requests for the new dashboard. Only owners can sign in.',messages:'Prepare member messages. Drafts stay in your gym workspace.',pt:'Manage one-to-one bookings and training renewals.',training:'Organise group classes and trainer schedules.',progress:'Review member milestones and notes.',diet:'Organise nutrition notes by member.',feedback:'Track ratings and feedback from members.'
 };
 const filters={
- members:['Active','Current','New','Expiring','Expired','Dues','Upcoming'],memberships:['Active','Current','New','Expiring','Expired','Dues','Upcoming'],attendance:['Today','Period','K45 Pro','Manual'],payments:['Period','PT',...modes],expenses:['Period','Salary'],leads:['Open','Due','New','Contacted','Converted','Closed','Period'],website:['Open','Due','New','Contacted','Converted','Closed'],pt:['Booked','Completed','Cancelled','Expiring','Period'],training:['Booked','Completed','Cancelled','Period'],birthdays:['This month','Birthdays','Anniversaries'],staff:roles,access:['Requested','Reviewed','Withdrawn','Not assigned']
+ members:['Active','Current','New','Expiring','Expired','Dues','Upcoming'],memberships:['Active','Current','New','Expiring','Expired','Dues','Upcoming'],attendance:['Today','Period','K45 Pro','Manual'],payments:['Period','PT',...modes],expenses:['Period','Salary'],leads:['Open','Due','New','Contacted','Converted','Closed','Period'],website:['Open','Due','New','Contacted','Converted','Closed'],pt:['Booked','Completed','Cancelled','Expiring','Period'],training:['Booked','Completed','Cancelled','Period'],staff:roles,access:['Requested','Reviewed','Withdrawn','Not assigned']
 };
 function rowsFor(p=page){
  const table=sourceTable(p);
@@ -1879,7 +1888,6 @@ function rowsFor(p=page){
  if(p==='staff'&&photoFilter)rows=rows.filter(r=>!!r.staffPhoto===(photoFilter==='yes'));
  if(p==='members'&&photoFilter)rows=rows.filter(m=>!!photoOf(m)===(photoFilter==='yes'));
  if(p==='website')rows=rows.filter(r=>r.source==='Website');
- if(p==='birthdays')rows=rows.filter(r=>r.birthday||r.anniversary);
  const d=focusDay;
  return rows.filter(r=>{
   if(query&&![r.id,r.name,r.phone,r.plan,table==='staff'?[r.role,r.specialty,r.tier,db.staffAccounts?.find(a=>a.staffId===r.id)?.email].join(' '):'',r.method,r.category,r.type,r.notes,r.interest,r.status,member(r.member)?.name,coach(r.staff)?.name,r.date].join(' ').toLowerCase().includes(query.toLowerCase()))return false;
@@ -1900,9 +1908,6 @@ function rowsFor(p=page){
    case 'Period':return inRange(r);
    case 'PT':return inRange(r)&&r.type==='Personal training';
    case 'Booked':return r.status==='Booked'&&(!periodOnly||inRange(r));
-   case 'This month':return [r.birthday,r.anniversary].some(x=>x?.slice(5,7)===today().slice(5,7));
-   case 'Birthdays':return r.birthday;
-   case 'Anniversaries':return r.anniversary;
    default:return [r.role,r.access,r.status,r.method,r.category].includes(filter);
   }
  });
@@ -1910,7 +1915,7 @@ function rowsFor(p=page){
 let periodOnly=false;
 function columns(p){
  const fields=schema[sourceTable(p)][1];
- const keys=({members:['name','phone','plan','expiry','_due','_status'],memberships:['name','plan','date','expiry','_status','_due'],birthdays:['name','birthday','anniversary'],access:['name','role','access'],staff:['name','role','phone','salary','date'],leads:['name','phone','source','interest','follow','status'],website:['name','phone','interest','date','status'],payments:['member','date','type','method','amount'],attendance:['member','date','time','_origin'],expenses:['name','category','date','amount'],pt:['member','staff','date','time','status','expiry'],training:['name','staff','date','time','status']})[p]||fields.map(f=>f[0]);
+ const keys=({members:['name','phone','plan','expiry','_due','_status'],memberships:['name','plan','date','expiry','_status','_due'],access:['name','role','access'],staff:['name','role','phone','salary','date'],leads:['name','phone','source','interest','follow','status'],website:['name','phone','interest','date','status'],payments:['member','date','type','method','amount'],attendance:['member','date','time','_origin'],expenses:['name','category','date','amount'],pt:['member','staff','date','time','status','expiry'],training:['name','staff','date','time','status']})[p]||fields.map(f=>f[0]);
  return keys.map(k=>[k,({_origin:'Source',_due:'Balance',_status:'Status',name:p==='expenses'?'Expense':'Name',amount:'Amount',salary:'Monthly salary',date:'Date',expiry:p==='pt'?'PT expiry':'Valid through',follow:'Follow-up',interest:'Interest'})[k]||fields.find(f=>f[0]===k)?.[1]||k]);
 }
 function val(r,k){
@@ -1994,6 +1999,7 @@ function originalAccounts(){
  }).join('')}</div><h2>Access requests</h2></section>`;
 }
 function results(){
+ if(page==='birthdays')return celebrationResults();
  const rows=rowsFor(),cols=columns(page).filter(c=>page!=='members'||c[0]!=='phone'),count=rows.length;
  if(page==='staff')return staffDirectory(rows);
  if(page==='members'){
@@ -2199,7 +2205,83 @@ async function commitGate(){
  gateBatch=null;go('attendance');notify(items.length+' check-ins imported');
 }
 
+// Dates are ISO calendar days. Build each occurrence in the selected year.
+let occasionFrom='',occasionTo='',occasionPreset='';
+function occasionRange(key){
+ const now=today(),year=now.slice(0,4);
+ occasionPreset=key;
+ occasionFrom=key==='year'?year+'-01-01':key==='month'?now.slice(0,8)+'01':now;
+ occasionTo=key==='year'?year+'-12-31':key==='month'?dayKey(Date.UTC(+year,+now.slice(5,7),0)):key==='today'?now:shift(now,29);
+}
+function calendarDate(d){
+ return typeof d==='string'&&/^(19|20|21)\d{2}-\d{2}-\d{2}$/.test(d)&&Number.isFinite(Date.parse(d))&&dayKey(d)===d;
+}
+const birthDate=m=>calendarDate(m.birthday)&&m.birthday<=today()?m.birthday:'';
+const anniversaryDate=m=>calendarDate(m.anniversary)?m.anniversary:calendarDate(m.date)?m.date:'';
+function occasions(people,start,end,kind=''){
+ const events=[];
+ for(const m of people){
+  for(const [type,origin] of [['Birthday',birthDate(m)],['Membership anniversary',anniversaryDate(m)]]){
+   if(!origin||kind&&kind!==type)continue;
+   for(let year=+start.slice(0,4);year<=+end.slice(0,4);year++){
+    const years=year-Number(origin.slice(0,4));
+    if(years<0||(!years&&type!=='Birthday'))continue;
+    let date=year+origin.slice(4);
+    if(!calendarDate(date))date=year+'-02-28';
+    if(date>=start&&date<=end)events.push({m,type,date,years});
+   }
+  }
+ }
+ return events.sort((a,b)=>a.date.localeCompare(b.date)||a.m.name.localeCompare(b.m.name)||a.type.localeCompare(b.type));
+}
+function celebrationPage(){
+ const missing=db.members.filter(m=>!birthDate(m)).length;
+ const directory=['missing','everyone'].includes(filter);
+ const ranges=[['today','Today'],['next','Next 30 days'],['month','This month'],['year','This year']];
+ return title(pageInfo(page)[1],'Membership anniversaries repeat every year from the joining date unless a separate date is saved.',btn('dateDirectory','Manage dates','calendar-days','primary','everyone'))+
+ `<div class="card register celebrations">
+ <div class="toolbar"><label class="query">${ico('search')}<input id="query" aria-label="Search members" type="search" placeholder="Name, phone or member ID" value="${esc(query)}"></label>
+ <div><select id="eventType" aria-label="Show events or members">${options([['','All events'],['Birthday','Birthdays'],['Membership anniversary','Membership anniversaries'],['missing','Missing birthdays'],['everyone','All members']],filter)}</select>
+ ${btn('dateDirectory',missing+' missing birthdays','cake','','missing')}</div></div>
+ <div class="occasionTools">${ranges.map(([id,label])=>btn('dateRange',label,'',!directory&&occasionPreset===id?'primary':'',id)).join('')}
+ ${directory?'':`<div class="occasionDates"><label>From<input id="eventFrom" type="date" min="1900-01-01" max="2199-12-31" value="${esc(occasionFrom)}"></label><label>To<input id="eventTo" type="date" min="1900-01-01" max="2199-12-31" value="${esc(occasionTo)}"></label></div>`}</div>
+ <div id="results">${celebrationResults()}</div></div>`;
+}
+function celebrationResults(){
+ const needle=query.trim().toLowerCase();
+ const people=db.members.filter(m=>[m.id,m.name,m.phone].some(v=>String(v||'').toLowerCase().includes(needle)));
+ const who=m=>person(m.id,[m.id.startsWith('PF-')?m.id:'',m.phone].filter(Boolean).join(' · '));
+ const edit=m=>btn('dateEdit','Edit dates','pencil','',m.id);
+ const more=n=>n>showCount?btn('more','Show more','chevron-down','more'):'';
+ if(['missing','everyone'].includes(filter)){
+  const list=people.filter(m=>filter==='everyone'||!birthDate(m)).sort((a,b)=>a.name.localeCompare(b.name));
+  return `<div class="count">${list.length} members · ${filter==='missing'?'Birthday missing':'Manage dates'}</div>`+
+   (list.length?table(['Member','Birthday','Anniversary from','Actions'],list.slice(0,showCount).map(m=>[who(m),fmt(birthDate(m),true),fmt(anniversaryDate(m),true),edit(m)])):empty('No matching members.'))+more(list.length);
+ }
+ if(!calendarDate(occasionFrom)||!calendarDate(occasionTo)||occasionFrom>occasionTo)return empty('Choose valid dates with From on or before To.');
+ if(span(occasionFrom,occasionTo)>366)return empty('Choose a period of up to 366 days.');
+ const list=occasions(people,occasionFrom,occasionTo,filter),n=list.filter(e=>e.type==='Birthday').length;
+ return `<div class="count">${n} birthdays · ${list.length-n} membership anniversaries</div>`+
+ (list.length?table(['Member','Event','Date','Actions'],list.slice(0,showCount).map(({m,date,type,years})=>[
+ who(m),pill(type==='Birthday'?type:years+' year'+(years===1?'':'s')+' · Anniversary'),
+ date===today()?pill('Today')+' '+fmt(date):fmt(date,true),
+ '<div class="occasionActions">'+edit(m)+btn(type==='Birthday'?'birthdayDraft':'anniversaryDraft','Draft wish','messages-square','',m.id)+'</div>'
+ ])):empty('No events match this search and date range. Try This year or Manage dates.'))+more(list.length);
+}
+function editDates(id){
+ const m=member(id);if(!m)return;
+ show('Edit dates',`<form autocomplete="off"><div class="identity">${portrait(m)}<div><h2>${esc(m.name)}</h2><p>${esc([m.id.startsWith('PF-')?m.id:'',m.phone].filter(Boolean).join(' · '))}</p></div></div>
+ <div class="fields">${field(['birthday','Birthday','date',true],m.birthday)}${field(['date','Joined on','date',!m.date],m.date)}${field(['anniversary','Anniversary override','date',true],m.anniversary)}</div>
+ <p>Leave the override blank to use the joining date. Changing these dates keeps the plan, fee and expiry unchanged.</p>${submitRow('Save dates')}</form>`,v=>{
+  if(v.birthday&&v.birthday>today())return error('Birthday cannot be in the future.');
+  if(v.date&&m.expiry&&v.date>m.expiry)return error('Joining date cannot be after expiry.');
+  Object.assign(m,{birthday:v.birthday,date:v.date,anniversary:v.anniversary});
+  finish('Dates saved');
+ });
+}
+
 function register(){
+ if(page==='birthdays')return celebrationPage();
  const p=sourceTable(page);
  const action=({attendance:'Mark attendance',payments:'Record payment',messages:'New draft',pt:'Book session',training:'Book class',leads:'New lead'})[p]||'Add '+schema[p][0];
  return title(pageInfo(page)[1],instructions[page],(['training','progress','diet','pt'].includes(page)?btn('cOpen','Coach AI','sparkles'):'')+btn('new',action,'plus','primary',p))+
@@ -2880,6 +2962,7 @@ function record(p,id='',initial={},leadId=''){
    if(saving)return;
    if('name'in v&&!v.name)return error('Enter a name.');
    if('notes'in v&&!v.notes&&['diet','progress','messages','feedback'].includes(p))return error('Enter a note.');
+   if(p==='members'&&v.birthday>today())return error('Birthday cannot be in the future.');
    if(p==='members'&&v.expiry<v.date)return error('Expiry must be on or after the start date.');
    if(['payments','expenses','attendance'].includes(p)&&v.date>today())return error('Choose today or an earlier date.');
    if(p==='attendance'&&existing?.source==='K45 Pro'){v.source='Manual';v.machineCode=''}
@@ -2945,7 +3028,7 @@ function profile(id){
  const m=member(id),paid=db.payments.filter(p=>p.member===id).sort(latest),visits=db.attendance.filter(a=>a.member===id).sort(latest);
  show('Member profile',`<div class="identity">${portrait(m)}<div><h2>${esc(m.name)}</h2><p>${esc([m.id.startsWith('PF-')?m.id:'',m.phone].filter(Boolean).join(' · ')||'No phone on file')}</p>${btn('portrait',photoOf(m)?'Update photo':'Add photo','camera','changeFace',id)}</div>${pill(status(m))}</div>
  <div class="facts"><div>Plan<b>${m.plan}</b></div><div>Valid through<b>${fmt(m.expiry,true)}</b></div><div>Balance<b>${money(due(m))}</b></div><div>Visits<b>${(m.openingVisits||0)+visits.length}</b></div></div>
- <p>${m.date?'Joined '+fmt(m.date,true)+' · ':''}${visits[0]?'Last visit '+fmt(visits[0].date,true):m.id.startsWith('PF-')?'Gym directory · Cloud':'No recorded visits'}</p><p class="note">${esc(m.notes)}</p>
+ <p>${m.date?'Joined '+fmt(m.date,true)+' · ':''}${visits[0]?'Last visit '+fmt(visits[0].date,true):m.id.startsWith('PF-')?'Gym directory · Cloud':'No recorded visits'}</p><p>Birthday · ${fmt(birthDate(m),true)} &nbsp; Anniversary from · ${fmt(anniversaryDate(m),true)}</p><p class="note">${esc(m.notes)}</p>
  <div class="actions profileBtns">${btn('pay','Payment','wallet','primary',id)}${btn('checkin','Check in','user-check','',id)}${btn('renew','Renew','refresh-cw','',id)}${btn('editMember','Edit','pencil','',id)}</div>
  ${btn('cOpen','Open Coach AI','biceps-flexed','coachProfileBtn',id)}<h3>Payment history</h3>${table(['Date','Type','Amount'],paid.map(r=>[fmt(r.date,true),r.type,money(r.amount)]))}`);
 }
@@ -2976,7 +3059,8 @@ function find(){
 function alerts(){
  const people=db.members.filter(m=>expiring(m)).sort((a,b)=>a.expiry.localeCompare(b.expiry));
  const follow=db.leads.filter(l=>openLead(l)&&l.follow&&l.follow<=today()).length;
- show('Notifications',`<div class="found">${btn('drill',follow+' lead follow-ups due','phone','task','leads:Due')}<h3>Memberships expiring in 7 days</h3>${people.map(m=>person(m.id,fmt(m.expiry,true))).join('')||empty('No upcoming expiries.')}</div>`);
+ const dueToday=occasions(db.members,today(),today());
+ show('Notifications',`<div class="found">${btn('dateToday',dueToday.length+' birthdays & anniversaries today','cake','task')}${btn('drill',follow+' lead follow-ups due','phone','task','leads:Due')}<h3>Memberships expiring in 7 days</h3>${people.map(m=>person(m.id,fmt(m.expiry,true))).join('')||empty('No upcoming expiries.')}</div>`);
 }
 function render(){
  chrome();document.title=pageInfo(page)[1]+' · Preface Fitness';
@@ -2992,6 +3076,7 @@ function go(id,f='',period=false){
  aiSelection=null;
  if(editor)editor.close();photoFilter='';
  if(dlg.open)dlg.close();
+ if(id==='birthdays')occasionRange('next');
  page=id;query='';filter=f;periodOnly=period;focusDay=period?to:today();showCount=25;
  if(location.hash!=='#'+id)history.pushState({},'','#'+id);
  document.body.classList.remove('drawer');
@@ -3046,6 +3131,16 @@ document.addEventListener('click',async e=>{
  case 'drill':{const [dest,f]=id.split(':');go(dest,f,['dashboard','reports','performance'].includes(page)&&!['Dues','Due','Today','Open',''].includes(f));break}
  case 'print':window.print();break;
  case 'alerts':alerts();break;
+ case 'dateToday':go('birthdays');occasionRange('today');render();break;
+ case 'dateDirectory':filter=id;query='';showCount=25;render();break;
+ case 'dateRange':if(['missing','everyone'].includes(filter))filter='';occasionRange(id);showCount=25;render();break;
+ case 'dateEdit':editDates(id);break;
+ case 'birthdayDraft':
+ case 'anniversaryDraft':{
+  const m=member(id);
+  if(m)record('messages','',{member:id,notes:action==='birthdayDraft'?'Happy birthday, '+m.name+'! Wishing you a wonderful year ahead from all of us at Preface Fitness.':'Happy membership anniversary, '+m.name+'! Thank you for being part of Preface Fitness.'});
+  break;
+ }
  case 'search':find();break;
  case 'range':chooseRange();break;
  case 'preset':dlg.querySelector('[name=from]').value=shift(today(),1-Number(id));dlg.querySelector('[name=to]').value=today();break;
@@ -3079,6 +3174,12 @@ document.addEventListener('click',async e=>{
  }
 });
 document.addEventListener('change',e=>{
+ if(e.target.id==='eventType'){filter=e.target.value;showCount=25;render()}
+ if(e.target.id==='eventFrom'||e.target.id==='eventTo'){
+  occasionFrom=$('#eventFrom').value;occasionTo=$('#eventTo').value;occasionPreset='';showCount=25;
+  all('[data-a=dateRange]').forEach(b=>b.classList.remove('primary'));
+  $('#results').innerHTML=results();
+ }
  if(e.target.id==='gateInput')loadGate(e.target);
  if(e.target.id==='gateStart'||e.target.id==='gateEnd'){
   if(!gateBatch)return;
