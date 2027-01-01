@@ -1,0 +1,13 @@
+node_modules/
+.env*
+*.key
+*.pem
+*.log
+*.zip
+*.csv
+*.dat
+*.xlsx
+*.bak
+backups/
+private/
+supabase/.temp/
